@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deutsche Sprachniveaus - Professionelles Lernsystem</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+
+
+    .back-home {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 100;
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  color: white;
+  font-size: 1.2rem;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+  transition: all 0.3s ease;
+}
+
+.back-home:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+
+
+    
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 5;
+            padding: 60px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .level-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(15px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .level-card:hover::before {
+            left: 100%;
+        }
+
+        .level-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .level-title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .level-description {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        .skills-container {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .skills-container.active {
+            display: grid;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .skill-card {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-card::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease;
+        }
+
+        .skill-card:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .skill-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .skill-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .skill-subtitle {
+            font-size: 1rem;
+            opacity: 0.7;
+            position: relative;
+            z-index: 2;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 12px 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .back-button.active {
+            display: block;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .hero-image {
+            position: relative;
+            margin: 40px 0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.2);
+            transition: all 0.3s ease;
+        }
+
+        .hero-image:hover img {
+            filter: grayscale(0%) contrast(1.1);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .levels-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .level-title {
+                font-size: 2.5rem;
+            }
+            
+            .skills-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    
+  <a href="prüfung.html" class="back-home">←</a> 
+
+  <div id="canvas-container"></div>
+    
+  <div class="floating-elements"></div>
+
+  <button class="back-button" onclick="goBack()">← Zurück</button>
+
+  <header class="header">
+        <h1>DEUTSCHE SPRACHNIVEAUS</h1>
+        <p>Professionelles Lernsystem für alle Niveaustufen</p>
+   </header>
+
+  <div class="hero-image">
+      <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5ac6f2c8-e829-4730-b009-8f2933a10167.png" alt="Modern minimalist classroom with white desks, black chairs, and German language learning materials displayed on a digital whiteboard in a contemporary educational setting" />
+  </div>
+
+    <main class="main-container">
+        <div id="main-levels" class="levels-grid">
+            <div class="level-card" onclick="showSkills('A1')">
+                <div class="level-title">A1</div>
+                <div class="level-description">Grundstufe - Elementare Sprachverwendung<br>Erste Schritte in der deutschen Sprache</div>
+            </div>
+            
+            <div class="level-card" onclick="showSkills('A2')">
+                <div class="level-title">A2</div>
+                <div class="level-description">Grundstufe - Elementare Sprachverwendung<br>Erweiterte Grundkenntnisse</div>
+            </div>
+            
+            <div class="level-card" onclick="showSkills('B1')">
+                <div class="level-title">B1</div>
+                <div class="level-description">Mittelstufe - Selbstständige Sprachverwendung<br>Fortgeschrittene Kommunikation</div>
+            </div>
+            
+            <div class="level-card" onclick="showSkills('B2')">
+                <div class="level-title">B2</div>
+                <div class="level-description">Mittelstufe - Selbstständige Sprachverwendung<br>Fließende Sprachbeherrschung</div>
+            </div>
+            
+            <div class="level-card" onclick="showSkills('C1')">
+                <div class="level-title">C1</div>
+                <div class="level-description">Oberstufe - Kompetente Sprachverwendung<br>Nahezu muttersprachliches Niveau</div>
+            </div>
+            
+            <div class="level-card" onclick="showSkills('C2')">
+                <div class="level-title">C2</div>
+                <div class="level-description">Oberstufe - Kompetente Sprachverwendung<br>Perfekte Sprachbeherrschung</div>
+            </div>
+        </div>
+
+        <div id="skills-a1" class="skills-container">
+            <div class="skill-card" onclick="openSkill('Hören', 'A1')">
+                <div class="skill-icon">🎧</div>
+                <div class="skill-title">Hören A1</div>
+                <div class="skill-subtitle">Hörverständnis entwickeln</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Lesen', 'A1')">
+                <div class="skill-icon">📖</div>
+                <div class="skill-title">Lesen A1</div>
+                <div class="skill-subtitle">Textverständnis aufbauen</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Schreiben', 'A1')">
+                <div class="skill-icon">✍️</div>
+                <div class="skill-title">Schreiben A1</div>
+                <div class="skill-subtitle">Erste Texte verfassen</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Sprechen', 'A1')">
+                <div class="skill-icon">💬</div>
+                <div class="skill-title">Sprechen A1</div>
+                <div class="skill-subtitle">Grundlegende Kommunikation</div>
+            </div>
+        </div>
+
+        <div id="skills-a2" class="skills-container">
+            <div class="skill-card" onclick="openSkill('Hören', 'A2')">
+                <div class="skill-icon">🎧</div>
+                <div class="skill-title">Hören A2</div>
+                <div class="skill-subtitle">Erweiterte Hörfähigkeiten</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Lesen', 'A2')">
+                <div class="skill-icon">📖</div>
+                <div class="skill-title">Lesen A2</div>
+                <div class="skill-subtitle">Komplexere Texte verstehen</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Schreiben', 'A2')">
+                <div class="skill-icon">✍️</div>
+                <div class="skill-title">Schreiben A2</div>
+                <div class="skill-subtitle">Strukturierte Texte schreiben</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Sprechen', 'A2')">
+                <div class="skill-icon">💬</div>
+                <div class="skill-title">Sprechen A2</div>
+                <div class="skill-subtitle">Alltägliche Gespräche führen</div>
+            </div>
+        </div>
+
+        <div id="skills-b1" class="skills-container">
+            <div class="skill-card" onclick="openSkill('Hören', 'B1')">
+                <div class="skill-icon">🎧</div>
+                <div class="skill-title">Hören B1</div>
+                <div class="skill-subtitle">Detailliertes Verstehen</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Lesen', 'B1')">
+                <div class="skill-icon">📖</div>
+                <div class="skill-title">Lesen B1</div>
+                <div class="skill-subtitle">Fachtexte erfassen</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Schreiben', 'B1')">
+                <div class="skill-icon">✍️</div>
+                <div class="skill-title">Schreiben B1</div>
+                <div class="skill-subtitle">Argumentative Texte</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Sprechen', 'B1')">
+                <div class="skill-icon">💬</div>
+                <div class="skill-title">Sprechen B1</div>
+                <div class="skill-subtitle">Fließende Diskussionen</div>
+            </div>
+        </div>
+
+        <div id="skills-b2" class="skills-container">
+            <div class="skill-card" onclick="openSkill('Hören', 'B2')">
+                <div class="skill-icon">🎧</div>
+                <div class="skill-title">Hören B2</div>
+                <div class="skill-subtitle">Komplexe Inhalte verstehen</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Lesen', 'B2')">
+                <div class="skill-icon">📖</div>
+                <div class="skill-title">Lesen B2</div>
+                <div class="skill-subtitle">Literarische Texte analysieren</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Schreiben', 'B2')">
+                <div class="skill-icon">✍️</div>
+                <div class="skill-title">Schreiben B2</div>
+                <div class="skill-subtitle">Professionelle Korrespondenz</div>
+            </div>
+            <div class="skill-card" onclick="location.href='sprechen B2.html'">
+               <div class="skill-icon">💬</div>
+               <div class="skill-title">Sprechen B2</div>
+               <div class="skill-subtitle">Präsentationen halten</div>
+            </div>
+
+        </div>
+
+        <div id="skills-c1" class="skills-container">
+            <div class="skill-card" onclick="openSkill('Hören', 'C1')">
+                <div class="skill-icon">🎧</div>
+                <div class="skill-title">Hören C1</div>
+                <div class="skill-subtitle">Nuanciertes Verstehen</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Lesen', 'C1')">
+                <div class="skill-icon">📖</div>
+                <div class="skill-title">Lesen C1</div>
+                <div class="skill-subtitle">Wissenschaftliche Texte</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Schreiben', 'C1')">
+                <div class="skill-icon">✍️</div>
+                <div class="skill-title">Schreiben C1</div>
+                <div class="skill-subtitle">Akademisches Schreiben</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Sprechen', 'C1')">
+                <div class="skill-icon">💬</div>
+                <div class="skill-title">Sprechen C1</div>
+                <div class="skill-subtitle">Eloquente Rhetorik</div>
+            </div>
+        </div>
+
+        <div id="skills-c2" class="skills-container">
+            <div class="skill-card" onclick="openSkill('Hören', 'C2')">
+                <div class="skill-icon">🎧</div>
+                <div class="skill-title">Hören C2</div>
+                <div class="skill-subtitle">Perfektes Verstehen</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Lesen', 'C2')">
+                <div class="skill-icon">📖</div>
+                <div class="skill-title">Lesen C2</div>
+                <div class="skill-subtitle">Meisterhafte Interpretation</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Schreiben', 'C2')">
+                <div class="skill-icon">✍️</div>
+                <div class="skill-title">Schreiben C2</div>
+                <div class="skill-subtitle">Kreative & wissenschaftliche Texte</div>
+            </div>
+            <div class="skill-card" onclick="openSkill('Sprechen', 'C2')">
+                <div class="skill-icon">💬</div>
+                <div class="skill-title">Sprechen C2</div>
+                <div class="skill-subtitle">Muttersprachliches Niveau</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Three.js Scene Setup
+        let scene, camera, renderer, particles = [];
+        
+        function initThreeJS() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // Create floating particles
+            createParticles();
+            
+            camera.position.z = 5;
+            animate();
+        }
+
+        function createParticles() {
+            const particleCount = 50;
+            const geometry = new THREE.BufferGeometry();
+            const positions = [];
+            const colors = [];
+
+            for (let i = 0; i < particleCount; i++) {
+                positions.push(
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 20
+                );
+                
+                colors.push(1, 1, 1);
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.05,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6
+            });
+
+            const particleSystem = new THREE.Points(geometry, material);
+            scene.add(particleSystem);
+            particles.push(particleSystem);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            particles.forEach(particle => {
+                particle.rotation.x += 0.001;
+                particle.rotation.y += 0.002;
+            });
+            
+            renderer.render(scene, camera);
+        }
+
+        // Website Functionality
+        let currentLevel = null;
+
+        function showSkills(level) {
+            // Hide main levels
+            document.getElementById('main-levels').style.display = 'none';
+            
+            // Hide all skill containers
+            const allSkills = document.querySelectorAll('.skills-container');
+            allSkills.forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // Show selected skills
+            const skillContainer = document.getElementById(`skills-${level.toLowerCase()}`);
+            if (skillContainer) {
+                skillContainer.classList.add('active');
+            }
+            
+            // Show back button
+            document.querySelector('.back-button').classList.add('active');
+            
+            currentLevel = level;
+            
+            // Smooth scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goBack() {
+            // Show main levels
+            document.getElementById('main-levels').style.display = 'grid';
+            
+            // Hide all skill containers
+            const allSkills = document.querySelectorAll('.skills-container');
+            allSkills.forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // Hide back button
+            document.querySelector('.back-button').classList.remove('active');
+            
+            currentLevel = null;
+            
+            // Smooth scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openSkill(skill, level) {
+            alert(`Öffne ${skill} ${level}\n\nHier würde der spezifische Lerninhalt für ${skill} auf Niveau ${level} geladen werden.`);
+        }
+
+        // Create floating DOM particles
+        function createFloatingElements() {
+            const container = document.querySelector('.floating-elements');
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 4 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.opacity = Math.random() * 0.3 + 0.1;
+                particle.style.animation = `float ${Math.random() * 20 + 10}s infinite linear`;
+                container.appendChild(particle);
+            }
+        }
+
+        // Add CSS animation for floating particles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0% { transform: translateY(0px) rotate(0deg); }
+                50% { transform: translateY(-20px) rotate(180deg); }
+                100% { transform: translateY(0px) rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            if (camera && renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        });
+
+        // Initialize everything when page loads
+        window.addEventListener('load', () => {
+            initThreeJS();
+            createFloatingElements();
+        });
+
+        // Smooth scrolling for better UX
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.level-card, .skill-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-10px) scale(1.02)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giới Thiệu Thành Viên Nhóm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 50px 20px;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #fff, #aaa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .team-description {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            padding: 20px;
+        }
+
+        .member-card {
+            background: rgba(20, 20, 20, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .member-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .member-image {
+            width: 100%;
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .member-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .member-card:hover .member-image img {
+            transform: scale(1.05);
+        }
+
+        .member-info {
+            padding: 25px;
+        }
+
+        .member-name {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #fff;
+            position: relative;
+            display: inline-block;
+        }
+
+        .member-name::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(to right, #fff, transparent);
+        }
+
+        .member-role {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .member-responsibility {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+
+        .contact-info {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .contact-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .contact-icon:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 60px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .member-image {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="container">
+        <header>
+            <h1>Đội Ngũ Của Chúng Tôi</h1>
+            <p class="team-description">
+                Chúng tôi là một nhóm gồm 6 thành viên đầy nhiệt huyết và sáng tạo, cùng nhau xây dựng những giải pháp tuyệt vời. 
+                Mỗi người mang đến những kỹ năng và kinh nghiệm độc đáo, tạo nên một tập thể mạnh mẽ.
+            </p>
+        </header>
+        
+        <div class="team-grid">
+            <!-- Member 1 -->
+            <div class="member-card">
+                <div class="member-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8f4ea9f1-e460-4eaf-b272-9bbfaa4f09bd.png" alt="Chân dung chuyên nghiệp nam giới châu Á đeo kính, áo sơ mi trắng, nền đen trắng" />
+                </div>
+                <div class="member-info">
+                    <h2 class="member-name">Nguyễn Văn A</h2>
+                    <p class="member-role">Trưởng nhóm / Full-stack Developer</p>
+                    <p class="member-responsibility">
+                        - Quản lý dự án và phân công nhiệm vụ<br>
+                        - Phát triển hệ thống backend<br>
+                        - Kiến trúc cơ sở dữ liệu<br>
+                        - Điều phối giữa các thành viên
+                    </p>
+                    <div class="contact-info">
+                        <div class="contact-icon">M</div>
+                        <div class="contact-icon">G</div>
+                        <div class="contact-icon">L</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Member 2 -->
+            <div class="member-card">
+                <div class="member-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/da655f63-e58e-4295-ba36-05e0929457e1.png" alt="Chân dung chuyên nghiệp nữ giới tóc ngắn, áo đen, phong cách minimal" />
+                </div>
+                <div class="member-info">
+                    <h2 class="member-name">Trần Thị B</h2>
+                    <p class="member-role">UI/UX Designer</p>
+                    <p class="member-responsibility">
+                        - Thiết kế giao diện người dùng<br>
+                        - Tạo prototype và wireframe<br>
+                        - Đảm bảo trải nghiệm người dùng tốt nhất<br>
+                        - Phối màu và typography
+                    </p>
+                    <div class="contact-info">
+                        <div class="contact-icon">M</div>
+                        <div class="contact-icon">B</div>
+                        <div class="contact-icon">D</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Member 3 -->
+            <div class="member-card">
+                <div class="member-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b20ceded-ae46-4934-bafa-2f174f7054a0.png" alt="Chân dung nam giới trẻ tuổi mỉm cười, áo sơ mi kẻ sọc, phong cách business casual" />
+                </div>
+                <div class="member-info">
+                    <h2 class="member-name">Lê Văn C</h2>
+                    <p class="member-role">Frontend Developer</p>
+                    <p class="member-responsibility">
+                        - Phát triển giao diện người dùng<br>
+                        - Tối ưu hiệu suất website<br>
+                        - Đảm bảo responsive trên mọi thiết bị<br>
+                        - Tương tác với API
+                    </p>
+                    <div class="contact-info">
+                        <div class="contact-icon">M</div>
+                        <div class="contact-icon">F</div>
+                        <div class="contact-icon">T</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Member 4 -->
+            <div class="member-card">
+                <div class="member-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3010afa8-2bc0-4266-9454-4e8672572aac.png" alt="Chân dung nữ giới tóc dài cười tươi, trang phục công sở màu trắng" />
+                </div>
+                <div class="member-info">
+                    <h2 class="member-name">Phạm Thị D</h2>
+                    <p class="member-role">Backend Developer</p>
+                    <p class="member-responsibility">
+                        - Phát triển API và service<br>
+                        - Xử lý logic nghiệp vụ<br>
+                        - Bảo mật hệ thống<br>
+                        - Tối ưu database query
+                    </p>
+                    <div class="contact-info">
+                        <div class="contact-icon">M</div>
+                        <div class="contact-icon">G</div>
+                        <div class="contact-icon">C</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Member 5 -->
+            <div class="member-card">
+                <div class="member-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/68e6f263-e953-4668-b752-1c7ce8a88110.png" alt="Chân dung nam giới trung niên nghiêm túc, vest đen, phong cách lãnh đạo" />
+                </div>
+                <div class="member-info">
+                    <h2 class="member-name">Hoàng Văn E</h2>
+                    <p class="member-role">DevOps Engineer</p>
+                    <p class="member-responsibility">
+                        - Triển khai hệ thống<br>
+                        - Cấu hình CI/CD pipeline<br>
+                        - Quản lý server và cloud<br>
+                        - Giám sát hệ thống
+                    </p>
+                    <div class="contact-info">
+                        <div class="contact-icon">M</div>
+                        <div class="contact-icon">A</div>
+                        <div class="contact-icon">D</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Member 6 -->
+            <div class="member-card">
+                <div class="member-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c6a9dad4-b8f4-4ace-9b14-3f144007c920.png" alt="Chân dung nữ giới trẻ trung đội mũ lưỡi trai, phong cách casual sáng tạo" />
+                </div>
+                <div class="member-info">
+                    <h2 class="member-name">Vũ Thị F</h2>
+                    <p class="member-role">QA Tester</p>
+                    <p class="member-responsibility">
+                        - Kiểm thử phần mềm<br>
+                        - Báo cáo lỗi và đề xuất cải tiến<br>
+                        - Đảm bảo chất lượng sản phẩm<br>
+                        - Viết test case
+                    </p>
+                    <div class="contact-info">
+                        <div class="contact-icon">M</div>
+                        <div class="contact-icon">J</div>
+                        <div class="contact-icon">Q</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        © 2023 Nhóm chúng tôi. Tất cả quyền được bảo lưu.
+    </footer>
+
+    <!-- Three.js libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        // Initialize Three.js scene
+        const canvasContainer = document.getElementById('canvas-container');
+        
+        // Scene setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 0);
+        canvasContainer.appendChild(renderer.domElement);
+        
+        // Particle system
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particleCount = 2000;
+        
+        const posArray = new Float32Array(particleCount * 3);
+        
+        for(let i = 0; i < particleCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 10;
+        }
+        
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.02,
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+        
+        camera.position.z = 3;
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            particlesMesh.rotation.x += 0.0005;
+            particlesMesh.rotation.y += 0.0005;
+            
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Add interactivity to member cards
+        const memberCards = document.querySelectorAll('.member-card');
+        
+        memberCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                particlesMaterial.color.setHex(0xaaaaaa);
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                particlesMaterial.color.setHex(0xffffff);
+            });
+        });
+    </script>
+</body>
+</html>
+

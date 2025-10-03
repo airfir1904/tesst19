@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deutsch Erfahren</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+    background-color: #000;
+    color: #fff;
+    overflow-y: auto;  /* Cho phép cuộn dọc */
+    height: auto;      /* Chiều cao tự điều chỉnh theo nội dung */
+}
+
+        #animation-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        #logo-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+        #logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+        }
+
+        #logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #title {
+            font-size: 6rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        #subtitle {
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+
+        #enter-btn {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: fadeIn 2s 2s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #enter-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        #enter-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        #enter-btn:hover::after {
+            left: 100%;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Main page styles (hidden initially) */
+        #main-page {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        /* Header Styles */
+        header {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            z-index: 100;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+        }
+
+        .logo-small {
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+        }
+
+        .logo-small img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        .main-nav a {
+            text-decoration: none;
+            color: #333;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .main-nav a:hover {
+            color: #000;
+        }
+
+        .main-nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -5px;
+            left: 0;
+            background-color: #000;
+            transition: width 0.3s ease;
+        }
+
+        .main-nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Sidebar Menu */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: #fff;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+            padding-top: 20px;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header img {
+            width: 50px;
+            height: 50px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 15px;
+        }
+
+        .sidebar-menu a {
+            text-decoration: none;
+            color: #333;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            transition: color 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            color: #000;
+        }
+
+        .sidebar-menu a::before {
+            content: '•';
+            margin-right: 10px;
+            color: #333;
+        }
+
+        /* Main Content */
+        main {
+            padding: 120px 5% 50px;
+        }
+
+        .hero-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 70vh;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            max-width: 700px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 80px;
+        }
+
+        .category-card {
+            background: #fff;
+            border-radius: 3px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-image {
+            height: 200px;
+            background: #eee;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .category-card:hover .card-image img {
+            transform: scale(1.05);
+        }
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #666;
+        }
+
+        /* Footer */
+        footer {
+            background: #111;
+            color: #fff;
+            padding: 50px 5%;
+            text-align: center;
+        }
+
+        .footer-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 30px;
+        }
+
+        .footer-text {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .main-nav {
+                display: none;
+            }
+            
+            .category-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+.category-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  padding: 20px;
+}
+
+.category-card {
+  width: 280px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  background-color: #fff;
+}
+
+.category-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.card-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.card-content {
+  padding: 16px;
+  text-align: center;
+}
+
+.card-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin: 10px 0;
+  color: #222;
+}
+
+.card-desc {
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 12px;
+  min-height: 48px;
+}
+
+.detail-link {
+  font-size: 0.9rem;
+  color: #007BFF;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.detail-link:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+#title {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 4rem;
+    font-weight: bold;
+    color: white;
+    margin-top: 50px;
+}
+
+.char {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(-100px);
+    animation: drop 0.5s forwards;
+    animation-iteration-count: infinite;
+}
+
+@keyframes drop {
+    0% {
+        opacity: 0;
+        transform: translateY(-100px);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    80% {
+        transform: translateY(-10px);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+#fish {
+  position: absolute;
+  width: 80px; /* bạn có thể chỉnh nhỏ/lớn */
+  pointer-events: none; /* để không ảnh hưởng khi rê chuột */
+  transition: transform 0.1s linear;
+  z-index: 1000;
+}
+
+audio {
+  display: none;
+}
+
+
+    </style>
+</head>
+<body>
+    <div id="animation-container"></div>
+    
+    <img src="ca.png" id="fish" alt="Fish">
+
+    <div id="logo-container">
+        <div id="logo">
+    <img src="D.E.png" alt="Deutsch Erfahren 3D Logo">
+</div>
+        <h1 id="title">DEUTSCH ERFAHREN</h1>
+        <audio id="intro-music" autoplay loop>
+  <source src="intro-music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Âm thanh khi click -->
+<audio id="click-sound">
+  <source src="click-sound.mp3" type="audio/mpeg">
+</audio>
+        <button id="enter-btn">ANFANGEN</button>
+    </div>
+
+     <div id="main-page">
+        <!-- Overlay for Sidebar -->
+        <div class="overlay" id="overlay"></div>
+
+        <audio id="menu-music" autoplay loop>
+  <source src="menu-music.mp3" type="audio/mpeg">
+</audio>
+
+        <!-- Sidebar Menu -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="D.E.png" alt="Company Logo - Minimalist black and white design" />
+                <button class="close-btn" id="close-btn">×</button>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="lotrinh.html">Schritt</a></li>
+                <li> <a href="dokument.html">Dokumenten</a></li>
+                <li> <a href="wortschatz.html">Wortschatz</a></li>
+                <li><a href="studienkolleg.html">Studienkolleg</a></li>
+                <li> <a href="prüfung.html">Prüfung</a></li>
+                <li><a href = "trend.html">Trend</a></li>
+                <li><a href="uns.html">Über Uns</a></li>
+                <li> <a href="premium.html">V.I.P</a></li>
+                <li> <a href="FAQ.html">Rückmeldung</a></li>
+            </ul>
+        </div>
+
+        <div id="appendix-animation" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;"></div>
+        <h1 id="typewriter"></h1>
+
+
+        <!-- Header -->
+        <header>
+            <div class="header-container">
+                <div class="logo-small" id="menu-btn">
+                    <img src="D.E.png" />
+                </div>
+                <nav class="main-nav">
+                   <a href="lotrinh.html">Schritt</a>
+                    <a href="dokument.html">Dokumenten</a>
+                    <a href="wortschatz.html">Wortschatz</a>
+                     <a href="studienkolleg.html">Studienkolleg</a>
+                    <a href="prüfung.html">Prüfung</a>
+                   <a href = "trend.html">Trend</a>
+                    <a href="uns.html">Über Uns</a>
+                   <a href="premium.html">V.I.P</a>
+                    <a href="FAQ.html">Rückmeldung</a>
+                    <a href="bye.html">Für dich </a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <section class="hero-section">
+               <h1 id="title">
+  <span class="char">D</span>
+  <span class="char">e</span>
+  <span class="char">u</span>
+  <span class="char">t</span>
+  <span class="char">s</span>
+  <span class="char">c</span>
+  <span class="char">h</span>
+  <span class="char">&nbsp;</span>
+  <span class="char">E</span>
+  <span class="char">r</span>
+  <span class="char">f</span>
+  <span class="char">a</span>
+  <span class="char">h</span>
+  <span class="char">r</span>
+  <span class="char">e</span>
+  <span class="char">n</span>
+</h1>
+
+            </section>
+
+           <section class="category-grid">
+
+  <article class="category-card">
+    <div class="card-image">
+      <img src="Schritt.jpg" />
+    </div>
+    <div class="card-content">
+      <h3 class="card-title">Schritt</h3>
+      <p class="card-desc">Your central hub for all key metrics and quick access to important features.</p>
+      <a href="lotrinh.html" class="detail-link">>> Xem chi tiết</a>
+    </div>
+  </article>
+
+  <article class="category-card">
+    <div class="card-image">
+      <img src="Dokumente.jpg" />
+    </div>
+    <div class="card-content">
+      <h3 class="card-title">Dokumenten</h3>
+      <p class="card-desc">Manage your personal information, preferences, and account settings.</p>
+      <a href="dokument.html" class="detail-link">>> Xem chi tiết</a>
+    </div>
+  </article>
+
+  <article class="category-card">
+    <div class="card-image">
+      <img src="Wortschatz.jpg" />
+    </div>
+    <div class="card-content">
+      <h3 class="card-title">Wortschatz</h3>
+      <p class="card-desc">Organize and track all your projects in one convenient location.</p>
+      <a href="wortschatz.html" class="detail-link">>> Xem chi tiết</a>
+    </div>
+  </article>
+
+  <article class="category-card">
+    <div class="card-image">
+      <img src="studienkolleg.jpg"/>
+    </div>
+    <div class="card-content">
+      <h3 class="card-title">Studienkolleg</h3>
+      <p class="card-desc">Schedule and manage your time effectively with our intuitive calendar.</p>
+      <a href="studienkolleg.html" class="detail-link">>> Xem chi tiết</a>
+    </div>
+  </article>
+
+  <article class="category-card">
+    <div class="card-image">
+      <img src="prufung.png"/>
+    </div>
+    <div class="card-content">
+      <h3 class="card-title">Prüfung</h3>
+      <p class="card-desc">Store, organize, and quickly access all your important documents.</p>
+      <a href="prüfung.html" class="detail-link">>> Xem chi tiết</a>
+    </div>
+  </article>
+
+  <article class="category-card">
+    <div class="card-image">
+      <img src="trend.png" />
+    </div>
+    <div class="card-content">
+      <h3 class="card-title">Trend</h3>
+      <p class="card-desc">Customize the platform to match your workflow and preferences.</p>
+      <a href="trend.html" class="detail-link">>> Xem chi tiết</a>
+    </div>
+  </article>
+
+  <article class="category-card">
+    <div class="card-image">
+      <img src="vip.jpg" />
+    </div>
+    <div class="card-content">
+      <h3 class="card-title">V.I.P</h3>
+      <p class="card-desc">Collaborate effortlessly with your team members and share resources.</p>
+      <a href="premium.html" class="detail-link">>> Xem chi tiết</a>
+    </div>
+  </article>
+
+  <article class="category-card">
+    <div class="card-image">
+      <img src="D.E.png"/>
+    </div>
+    <div class="card-content">
+      <h3 class="card-title">Über Uns</h3>
+      <p class="card-desc">Reach out to our support team or connect with other platform users.</p>
+      <a href="uns.html" class="detail-link">>> Xem chi tiết</a>
+    </div>
+  </article>
+
+  <article class="category-card">
+    <div class="card-image">
+      <img src="ruckmeldung.jpg" />
+    </div>
+    <div class="card-content">
+      <h3 class="card-title">Rückmeldung</h3>
+      <p class="card-desc">Reach out to our support team or connect with other platform users.</p>
+      <a href="FAQ.html" class="detail-link">>> Xem chi tiết</a>
+    </div>
+  </article>
+
+</section>
+
+        </main>
+    </div>
+
+    <script>
+// ================== CHẠY KHI LOAD TRANG ==================
+document.addEventListener('DOMContentLoaded', () => {
+    const mainPage = document.getElementById('main-page');
+    const menuBtn = document.getElementById('menu-btn');
+    const sidebar = document.getElementById('sidebar');
+    const closeBtn = document.getElementById('close-btn');
+    const overlay = document.getElementById('overlay');
+    const logoContainer = document.getElementById('logo-container');
+    const enterBtn = document.getElementById('enter-btn');
+    const anfangBtn = document.getElementById('anfang-btn');
+    const clickSound = document.getElementById('click-sound');
+    const introMusic = document.getElementById('intro-music');
+
+    // === 1. Kiểm tra nếu đã vào trước đó → bỏ qua intro ===
+    if (sessionStorage.getItem('visited')) {
+        logoContainer.style.display = 'none';
+        mainPage.style.display = 'block';
+        mainPage.style.opacity = 1;
+        document.body.style.overflowY = 'auto';
+        document.body.style.height = 'auto';
+    }
+
+    // === 2. Sidebar toggle ===
+    menuBtn.addEventListener('click', () => {
+        sidebar.classList.add('open');
+        overlay.classList.add('active');
+    });
+    closeBtn.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('active');
+    });
+    overlay.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('active');
+    });
+
+    // === 3. Animation chữ logo ===
+    const chars = document.querySelectorAll('.char');
+    chars.forEach((char, index) => {
+        const delay = index * 0.2;
+        char.style.animationDelay = `${delay}s`;
+        char.style.animationDuration = `8s`;
+    });
+
+    // === 4. Cá di chuyển theo chuột ===
+    const fish = document.getElementById('fish');
+    document.addEventListener('mousemove', (e) => {
+        const x = e.clientX;
+        const y = e.clientY;
+        fish.style.left = `${x}px`;
+        fish.style.top = `${y}px`;
+        fish.style.transform = `translate(-50%, -50%) rotate(${x % 360}deg)`;
+    });
+
+    // === 5. Nút Enter để vào main-page ===
+    enterBtn.addEventListener('click', () => {
+        sessionStorage.setItem('visited', 'true'); // Đánh dấu đã vào
+        logoContainer.style.opacity = 0;
+        logoContainer.style.transform = 'translate(-50%, -60%)';
+        gsap.to(particlesMesh.scale, { x: 10, y: 10, z: 10, duration: 1.5, ease: 'power3.inOut' });
+        gsap.to(particlesMaterial, {
+            opacity: 0, duration: 1.5, ease: 'power2.inOut',
+            onComplete: () => {
+                logoContainer.style.display = 'none';
+                mainPage.style.display = 'block';
+                document.body.style.overflowY = 'auto';
+                document.body.style.height = 'auto';
+                setTimeout(() => { mainPage.style.opacity = 1; }, 100);
+            }
+        });
+    });
+
+    // === 6. Nút ANFANGEN vào menu.html ===
+    anfangBtn.addEventListener('click', () => {
+        clickSound.play();
+        introMusic.pause();
+        setTimeout(() => {
+            window.location.href = 'menu.html';
+        }, 400);
+    });
+
+    // === 7. Tự phát nhạc menu ===
+    document.getElementById('menu-music').play();
+});
+
+// ================== THREE.JS ANIMATION ==================
+const container = document.getElementById('animation-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 5;
+
+// Particles setup
+const particlesGeometry = new THREE.BufferGeometry();
+const particleCount = 1500;
+const positionArray = new Float32Array(particleCount * 3);
+const sizeArray = new Float32Array(particleCount);
+const opacityArray = new Float32Array(particleCount);
+
+for (let i = 0; i < particleCount; i++) {
+    positionArray[i * 3] = (Math.random() - 0.5) * 10;
+    positionArray[i * 3 + 1] = (Math.random() - 0.5) * 10;
+    positionArray[i * 3 + 2] = (Math.random() - 0.5) * 10;
+    sizeArray[i] = Math.random() * 0.1 + 0.01;
+    opacityArray[i] = Math.random() * 0.5 + 0.1;
+}
+particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positionArray, 3));
+particlesGeometry.setAttribute('size', new THREE.BufferAttribute(sizeArray, 1));
+particlesGeometry.setAttribute('opacity', new THREE.BufferAttribute(opacityArray, 1));
+
+const circleTexture = new THREE.TextureLoader().load("https://threejs.org/examples/textures/sprites/circle.png");
+const particlesMaterial = new THREE.PointsMaterial({
+    size: 0.05,
+    map: circleTexture,
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.8,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+});
+const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+scene.add(particlesMesh);
+
+
+function animate() {
+    requestAnimationFrame(animate);
+    particlesMesh.rotation.x += 0.0005;
+    particlesMesh.rotation.y += 0.0005;
+    renderer.render(scene, camera);
+}
+animate();
+
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+
+const gsapScript = document.createElement('script');
+gsapScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/gsap.min.js';
+document.head.appendChild(gsapScript);
+</script>
+
+</body>
+</html>

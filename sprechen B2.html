@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sprechen B2</title>
+  <style>
+    /* Reset & base */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body, html {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #threejs-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    header {
+      background: #111;
+      padding: 1rem 2rem;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      z-index: 10;
+      position: relative;
+      user-select: none;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      padding: 1rem 2rem;
+      gap: 2rem;
+      z-index: 10;
+      position: relative;
+      overflow: hidden;
+    }
+
+    nav {
+      width: 280px;
+      background: #111;
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-y: auto;
+      max-height: 80vh;
+    }
+
+    nav h2 {
+      margin-top: 0;
+      font-size: 1.3rem;
+      border-bottom: 1px solid #444;
+      padding-bottom: 0.5rem;
+    }
+
+    ul { list-style: none; padding-left: 0; }
+    li {
+      cursor: pointer;
+      padding: 0.4rem 0.6rem;
+      border-radius: 4px;
+      transition: background-color 0.3s;
+      user-select: none;
+    }
+    li:hover, li.active { background-color: #444; }
+
+.submenu {
+  margin-left: 1rem;
+  border-left: 1px solid #333;
+  padding-left: 0.8rem;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+.submenu.open {
+  max-height: 1000px; 
+}
+
+    #content {
+      flex: 1;
+      background: #111;
+      border-radius: 8px;
+      padding: 1.5rem;
+      overflow-y: auto;
+      max-height: 80vh;
+      box-shadow: 0 0 15px #222;
+    }
+
+    #content h3 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      border-bottom: 1px solid #444;
+      padding-bottom: 0.5rem;
+    }
+
+    #content p {
+      line-height: 1.5;
+      font-size: 1rem;
+      white-space: pre-line;
+    }
+
+    /* Scrollbar */
+    nav::-webkit-scrollbar, #content::-webkit-scrollbar { width: 8px; }
+    nav::-webkit-scrollbar-thumb, #content::-webkit-scrollbar-thumb {
+      background-color: #444; border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="threejs-canvas"></canvas>
+  <header>Sprechen B2</header>
+  <main>
+    <nav id="menu">
+  <h2 class="toggle">Chiến lược</h2>
+  <ul id="strategies-list" class="submenu">
+    <li>Chiến lược 1</li>
+    <li>Chiến lược 2</li>
+    <li>Chiến lược 3</li>
+  </ul>
+
+  <h2 class="toggle">Teil 1</h2>
+  <ul id="teil1-list" class="submenu"></ul>
+
+  <h2 class="toggle">Teil 2</h2>
+  <ul id="teil2-list" class="submenu"></ul>
+</nav>
+
+    <section id="content">
+      <h3>Chọn một mục con để xem thông tin</h3>
+      <p>Thông tin chi tiết sẽ hiển thị ở đây khi bạn chọn một mục con.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+  <script>
+    
+   const data = {
+  teil1: [
+    { thema: "Umwelt", 
+    subtopics: [
+    {
+      title : "Müllvermeidung",
+      image : "Müllvermeidung.png ",
+      content : `
+     Relevant: Müllvermeidung ist heutzutage ein sehr wichtiges Thema, weil Abfälle unsere Umwelt stark belasten.
+    
+     Möglichkeiten:
+
+    1) Verwendung von Stofftaschen statt Plastiktüten
+    Vorteile:
+        + Wer Stofftaschen benutzt, spart Plastik und schont die Umwelt.
+        + Stofftaschen sind langlebig und wiederverwendbar.
+        + Stofftaschen helfen, langfristig Geld zu sparen.
+    Nachteile:
+        - Stofftaschen sind am Anfang teurer als Plastiktüten.
+        - Stofftaschen sind manchmal schwerer und unpraktisch.
+        - Man muss Stofftaschen regelmäßig waschen, damit sie hygienisch bleiben.
+    
+    2) Recycling und Mülltrennung
+    Vorteile:
+        + Durch Recycling können wichtige Rohstoffe wiederverwendet werden.
+        + Durch Mülltrennung landet weniger Abfall auf Deponien oder in der Natur.
+        + Recycling stärkt das Umweltbewusstsein in der Gesellschaft.
+    Nachteile:
+        - Mülltrennung kostet Zeit.
+        - Manche Menschen machen Fehler, sodass Recycling ineffektiv wird.
+        - Recyclingprozesse brauchen trotzdem viel Energie.
+    
+
+    3) Produkte ohne Verpackung kaufen (Unverpackt-Läden)
+    Vorteile:
+        + Unverpackt-Läden reduzieren den Verpackungsmüll deutlich.
+        + Kunden lernen, bewusster einzukaufen.
+        + Verbraucher kaufen oft nur die Menge, die sie wirklich brauchen.
+    Nachteile:
+        - Unverpackt-Läden sind nicht überall verfügbar.
+        - Einkäufe in Unverpackt-Läden sind oft teurer als im Supermarkt.
+        - Der Transport von eigenen Behältern ist manchmal umständlich.
+
+Schluss:
+Zusammenfassend kann man sagen, dass Müllvermeidung viele Vorteile für Umwelt und Gesellschaft bringt, auch wenn es manchmal mit Aufwand und höheren Kosten verbunden ist.`
+    },
+    
+    {
+      title : "Umweltbewusst leben ",
+      image : "Umweltbewusst leben.png",
+      content : `
+      Relevant :Umweltbewusst zu leben ist heutzutage sehr wichtig, weil unsere Erde durch Klimawandel, Müll und Ressourcenverbrauch stark belastet wird.
+      Möglichkeiten : 
+
+    1) Möglichkeit: Müll vermeiden und recyceln
+    Vorteile:
+        + Der Mensch produziert weniger Abfälle.
+        + Die Gesellschaft schont wertvolle Rohstoffe.
+        + Die Umwelt wird langfristig entlastet.
+    Nachteile:
+        - Der Mensch muss beim Einkaufen immer auf Verpackungen achten.
+        - Das Recycling ist manchmal kompliziert und zeitaufwendig.
+        - Die Mülltrennung funktioniert nicht in allen Städten gleich gut.
+    
+    2) Möglichkeit: öffentliche Verkehrsmittel benutzen
+    Vorteile:
+        + Der Mensch spart Geld im Vergleich zum Auto.
+        + Die Gesellschaft reduziert CO₂-Emissionen.
+        + Die Städte profitieren von weniger Verkehr und Staus.
+    Nachteile:
+        - Der Mensch ist von Fahrplänen abhängig.
+        - Die öffentlichen Verkehrsmittel sind oft überfüllt.
+        - Die Fahrt dauert manchmal länger als mit dem Auto.
+    
+    3) Möglichkeit: nachhaltige Produkte kaufen
+    Vorteile:
+        + Der Verbraucher unterstützt umweltfreundliche Unternehmen.
+        + Der Verbraucher schützt die eigene Gesundheit durch ökologische Produkte.
+        + Die Gesellschaft fördert eine nachhaltige Wirtschaft.
+    Nachteile:
+        - Die nachhaltigen Produkte sind oft teurer.
+        - Die Auswahl ist in manchen Regionen begrenzt.
+        - Die Käufer müssen mehr Zeit für die Suche investieren.
+    
+    Schluss
+    Zusammenfassend kann man sagen, dass ein umweltbewusstes Leben viele Vorteile für Mensch und Natur bringt, aber auch mit gewissen Einschränkungen verbunden ist. `
+    },
+
+    {
+      title : "Umweltfreundliches Reisen",
+      image : "Umweltfreundliches Reisen.png ",
+      content:`
+      Relevant: Umweltfreundliches Reisen ist wichtig, weil Tourismus oft die Natur belastet und den Klimawandel verstärkt.
+     Möglichkeiten:
+
+     1. Reisen mit öffentlichen Verkehrsmitteln (Bahn, Bus) statt Auto oder Flugzeug
+    Vorteile:
+        + Öffentliche Verkehrsmittel verursachen deutlich weniger CO₂-Ausstoß.
+        + Man kann während der Fahrt entspannen oder arbeiten.
+        + Öffentliche Verkehrsmittel sind oft günstiger als Fliegen.
+    Nachteile:
+        - Öffentliche Verkehrsmittel bieten weniger Flexibilität bei Zeiten und Routen.
+        - Lange Fahrten können viel Zeit kosten.
+        - Das Verkehrsnetz ist nicht überall gut ausgebaut.
+    
+    2. Fahrrad- oder Wandertouren
+    Vorteile:
+        + Fahrräder und Wandern verursachen keinen Ausstoß von Schadstoffen.
+        + Fahrradfahren und Wandern sind gut für die Gesundheit und Fitness.
+        + Fahrradfahren und Wandern ermöglichen einen intensiveren Kontakt mit Natur und Umgebung.
+    Nachteile:
+        - Fahrradfahren und Wandern sind körperlich anstrengend und wetterabhängig.
+        - Fahrradfahren und Wandern eignen sich nur für kurze oder mittlere Strecken.
+        - Man kann auf Fahrrad- oder Wandertouren weniger Gepäck mitnehmen.
+    
+    3. Unterkunft in umweltfreundlichen Hotels oder bei Privatpersonen (z. B. Öko-Hotels, Couchsurfing)
+    Vorteile:
+        + Umweltfreundliche Hotels nutzen Ressourcen nachhaltig.
+        + Umweltfreundliche Hotels und Privatunterkünfte unterstützen die lokale Wirtschaft.
+        + Umweltfreundliche Hotels oder Privatunterkünfte bieten oft authentischere Erfahrungen.
+    Nachteile:
+        - Öko-Hotels sind manchmal teurer als normale Hotels.
+        - In manchen Regionen gibt es nur eine begrenzte Auswahl an Öko-Hotels.
+        - Umweltfreundliche Unterkünfte bieten manchmal weniger Komfort.
+
+Schluss: Insgesamt zeigt sich, dass umweltfreundliches Reisen nicht immer die bequemste Option ist, aber einen großen Beitrag zum Schutz der Natur leisten kann.`
+    },
+  { 
+    title : "Auf tierische Produkte verzichten ",
+    image: " ",
+    content : `
+    Relevant : Auf tierische Produkte zu verzichten ist ein aktuelles Thema, weil immer mehr Menschen gesünder leben und die Umwelt schützen wollen.
+    
+    1) Möglichkeit: die vegetarische Ernährung
+    Vorteile:
+        + Der Mensch reduziert den Konsum von Fleisch und schont dadurch die Umwelt.
+        + Der Mensch verbessert seine Gesundheit durch mehr Gemüse und Obst.
+        + Der Mensch spart Geld, weil vegetarische Produkte oft billiger sind.
+    Nachteile:
+        - Der Mensch bekommt manchmal zu wenig Eiweiß oder Vitamine.
+        - Der Mensch hat weniger Auswahl in Restaurants oder Kantinen.
+        - Der Mensch vermisst oft den Geschmack von Fleischgerichten.
+    
+    2) Möglichkeit: die vegane Ernährung
+    Vorteile:
+        + Der Mensch lebt komplett ohne tierische Produkte und schützt die Tiere.
+        + Der Mensch verbessert seine Fitness durch eine leichtere Ernährung.
+        + Der Mensch senkt sein Risiko für bestimmte Krankheiten.
+    Nachteile:
+        - Der Mensch braucht viel Wissen, um ausgewogen zu essen.
+        - Der Mensch kauft oft teure Ersatzprodukte.
+        - Der Mensch fühlt sich ausgeschlossen bei sozialen Anlässen mit traditionellem Essen.
+    
+    3) Möglichkeit: der teilweise Verzicht (Flexitarier)
+    Vorteile:
+        + Der Mensch isst weniger Fleisch und leistet trotzdem einen Beitrag zum Umweltschutz.
+        + Der Mensch genießt weiterhin tierische Produkte in kleinen Mengen.
+        + Der Mensch hat mehr Flexibilität in sozialen Situationen.
+    Nachteile:
+        - Der Mensch erreicht nicht so viele gesundheitliche Vorteile wie Vegetarier oder Veganer.
+        - Der Mensch bleibt oft inkonsequent und verliert Motivation.
+        - Der Mensch muss seine Ernährung ständig bewusst kontrollieren.
+    
+    Schluss : Zusammenfassend bringt der Verzicht auf tierische Produkte viele Vorteile, aber er ist auch mit einigen Schwierigkeiten verbunden.`
+  },
+
+    ] },
+    { thema: "Studium", subtopics: [] },
+    { thema: "Beruf", subtopics: [] },
+    
+    {thema: "Wohnen",
+      subtopics: [
+        {
+          title: "Wohnsituation während des Studium ",
+          image: "Wohnsituation während des Studium.png" ,
+          content: 
+          `Relevant : Die Wohnsituation während des Studiums ist entscheidend, weil sie sowohl das Lernen als auch das soziale Leben stark beeinflusst.     
+           Möglichkeiten : 
+              
+           I) Studentenwohnheim
+                  Vorteile : 
+                    + Ein Studentenwohnheim ist preisgünstiger als viele andere Wohnoptionen.
+                    + Man lebt in der Nähe von Kommilitonen und kann dadurch soziale Kontakte pflegen.
+                    + Ein Studentenwohnheim bietet kurze Wege zur Universität.
+                  Nachteile : 
+                    - Ein Studentenwohnheim bietet weniger Privatsphäre.
+                    - Im Studentenwohnheim gibt es oft Lautstärke und Unruhe.
+                    - Im Studentenwohnheim hat man weniger Freiheit bei der Gestaltung des Zimmers.
+                    
+               II) Wohngemeinschaft (WG)
+Vorteile:
+    + In einer WG teilt man sich die Kosten für Miete und Nebenkosten.
+    + Das Gemeinschaftsleben in einer WG fördert soziale Kontakte.
+    + In einer WG wird die Verantwortung für Putzen und Kochen aufgeteilt.
+Nachteile:
+    - In einer WG kann es Konflikte mit Mitbewohnern geben.
+    - In einer WG hat man weniger Privatsphäre.
+    - Unterschiedliche Lebensstile der Mitbewohner können Probleme verursachen.
+    
+    
+      III) Eigene Wohnung
+Vorteile:
+    + Eine eigene Wohnung bietet volle Privatsphäre und Freiheit.
+    + In einer eigenen Wohnung hat man eine ruhige Lernumgebung.
+    + In einer eigenen Wohnung kann man seinen Alltag selbst bestimmen.
+Nachteile:
+    - Eine eigene Wohnung verursacht sehr hohe Kosten für Miete und Nebenkosten.
+    - In einer eigenen Wohnung liegen alle Aufgaben bei einer Person.
+    - In einer eigenen Wohnung besteht die Gefahr von Einsamkeit.
+    
+    Schluss : Zusammenfassend lässt sich sagen, dass jede Wohnform während des Studiums ihre Vor- und Nachteile hat und die Entscheidung stark vom Budget und den persönlichen Bedürfnissen abhängt.`
+        },
+        {
+          title: "Wohnformen",
+          content: `Nội dung riêng cho mục con 4.2, có thể khác hoàn toàn 4.1.`
+        }
+      ]
+    },
+    { thema: "Wissenschaft", subtopics: [] },
+    { thema: "Medien", subtopics: [] },
+  ],
+
+  teil2: [
+    { thema: "Thema 1", subtopics: [] },
+    { thema: "Thema 2", subtopics: [] },
+    { thema: "Thema 3", subtopics: [] },
+    { thema: "Thema 4", subtopics: [] },
+    { thema: "Thema 5", subtopics: [] }
+  ]
+};
+
+
+    // ======== FUNCTIONS =========
+    function createTeilMenu(containerId, teilData) {
+      const container = document.getElementById(containerId);
+      teilData.forEach((themaObj) => {
+        const liThema = document.createElement('li');
+        liThema.textContent = themaObj.thema;
+        liThema.style.fontWeight = '600';
+
+        const submenu = document.createElement('ul');
+        submenu.classList.add('submenu');
+
+        themaObj.subtopics.forEach((subtopic) => {
+          const liSub = document.createElement('li');
+          liSub.textContent = subtopic.title;
+          liSub.addEventListener('click', (e) => {
+  e.stopPropagation();
+  setActiveSubtopic(liSub);
+  showContent(subtopic.title, subtopic.content, subtopic.image);
+});
+
+          submenu.appendChild(liSub);
+        });
+
+        liThema.appendChild(submenu);
+        liThema.addEventListener('click', () => {
+          const isOpen = submenu.classList.contains('open');
+          container.querySelectorAll('.submenu.open').forEach(s => s.classList.remove('open'));
+          if (!isOpen) submenu.classList.add('open');
+        });
+        container.appendChild(liThema);
+      });
+    }
+
+    function showContent(title, content, image) {
+  const contentDiv = document.getElementById('content');
+  contentDiv.innerHTML = `
+    <h3>${title}</h3>
+    ${image ? `<img src="${image}" alt="${title}" style="max-width:100%; margin:10px 0; border-radius:8px;">` : ""}
+    <p>${content}</p>
+  `;
+}
+
+
+    function setActiveSubtopic(selectedLi) {
+      document.querySelectorAll('li').forEach(li => li.classList.remove('active'));
+      selectedLi.classList.add('active');
+    }
+   
+    document.querySelectorAll("h2.toggle").forEach(h2 => {
+  h2.addEventListener("click", () => {
+    const submenu = h2.nextElementSibling;
+    if (submenu.classList.contains("open")) {
+      submenu.classList.remove("open");
+    } else {
+      submenu.classList.add("open");
+    }
+  });
+});
+
+    // Render menu
+    createTeilMenu('teil1-list', data.teil1);
+    createTeilMenu('teil2-list', data.teil2);
+
+    // ======== THREE.JS BACKGROUND =========
+    const canvas = document.getElementById("threejs-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    camera.position.z = 5;
+
+    const geometry = new THREE.BufferGeometry();
+    const vertices = [];
+    for (let i=0; i<5000; i++) {
+      vertices.push((Math.random()-0.5)*50);
+      vertices.push((Math.random()-0.5)*50);
+      vertices.push((Math.random()-0.5)*50);
+    }
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+
+    const material = new THREE.PointsMaterial({ color: 0xffffff, size: 0.05 });
+    const points = new THREE.Points(geometry, material);
+    scene.add(points);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      points.rotation.x += 0.0005;
+      points.rotation.y += 0.001;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+   
+
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
